@@ -1,0 +1,25 @@
+{
+  "name": "relay-control-plane",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Relay Control Plane - Governed execution layer for existing workflows",
+  "scripts": {
+    "install": "pnpm install",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "dev": "turbo run dev",
+    "clean": "turbo clean && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.3.3",
+    "eslint": "^8.55.0",
+    "@typescript-eslint/eslint-plugin": "^6.15.0",
+    "@typescript-eslint/parser": "^6.15.0",
+    "prettier": "^3.1.1"
+  },
+  "packageManager": "pnpm@9.0.0"
+}

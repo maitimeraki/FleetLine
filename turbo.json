@@ -1,0 +1,28 @@
+{
+  "version": "2",
+  "extends": ["//"],
+  "globalDependencies": ["**/.env", "**/.env.local"],
+  "pipeline": {
+    "build": {
+      "dependsOn": ["^build", "^typecheck"],
+      "outputs": ["dist/**", "build/**"],
+      "cache": true
+    },
+    "typecheck": {
+      "outputs": [".next/types/**"],
+      "cache": true
+    },
+    "lint": {
+      "outputs": [".eslintcache"],
+      "cache": true
+    },
+    "test": {
+      "outputs": ["coverage/**"],
+      "cache": false
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}
