@@ -15,11 +15,11 @@
 
 **Task 1:** Scaffold monorepo (pnpm, Turborepo, apps/web + apps/api + apps/worker, shared tsconfig, CI lint/typecheck)
 - Verify: `pnpm build` passes
-- Status: pending
+- Status: complete (commits d92df2a..d9b237f, review clean)
 
 **Task 2:** `packages/contracts` — Zod schemas (Capability, Run, Approval, AuditEvent, input/output schemas)
 - Verify: Unit tests for schema parsing pass
-- Status: pending
+- Status: complete (commits aecd0e7..aecd0e7, 39/39 tests passing, review clean)
 
 **Task 3:** Supabase project + Drizzle schema (workspaces, users, memberships, capabilities, runs, approvals, audit_events; RLS policies)
 - Verify: Migrations run, seed works, unauthenticated row reads return nothing

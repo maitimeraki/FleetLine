@@ -1,8 +1,6 @@
 {
-  "version": "2",
-  "extends": ["//"],
   "globalDependencies": ["**/.env", "**/.env.local"],
-  "pipeline": {
+  "tasks": {
     "build": {
       "dependsOn": ["^build", "^typecheck"],
       "outputs": ["dist/**", "build/**"],
