@@ -1,5 +1,6 @@
-import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@nestjs/common';
+import { Injectable, CanActivate, ExecutionContext, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { validate as validateUUID } from 'uuid';
 import { getDatabase } from '../db/index.js';
 import { eq, and } from 'drizzle-orm';
 import { memberships } from '../db/schema.js';
@@ -18,6 +19,16 @@ export class RolesGuard implements CanActivate {
       throw new ForbiddenException('Workspace ID is required');
     }
 
+    // Validate workspace ID is valid UUID
+    if (!validateUUID(workspaceId)) {
+      throw new BadRequestException('Invalid workspace ID format');
+    }
+
+    // Validate user ID exists
+    if (!validateUUID(user.sub)) {
+      throw new ForbiddenException('Invalid user ID in token');
+    }
+
     const requiredRoles = this.reflector.get<string[]>('roles', context.getHandler());
     if (!requiredRoles) {
       return true;
@@ -27,7 +38,7 @@ export class RolesGuard implements CanActivate {
     const membership = await db
       .select()
       .from(memberships)
-      .where(and(eq(memberships.userId, user.sub as any), eq(memberships.workspaceId, workspaceId as any)))
+      .where(and(eq(memberships.userId, user.sub), eq(memberships.workspaceId, workspaceId)))
       .limit(1);
 
     if (!membership.length) {
