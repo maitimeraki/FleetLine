@@ -1,5 +1,5 @@
 import { Controller, Get, Post, Put, Delete, UseGuards, Param, Body, Query } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiBearerAuth, ApiTags, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiBearerAuth, ApiTags, ApiParam, ApiQuery, ApiExcludeEndpoint } from '@nestjs/swagger';
 import { CapabilitiesService } from './capabilities.service.js';
 import { User, Roles } from '../auth/auth.decorator.js';
 import { AuthGuard } from '../auth/auth.guard.js';
@@ -8,14 +8,14 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { JwtPayload } from '../types/auth.js';
 import { CreateCapabilityDto, UpdateCapabilityDto } from './capabilities.dto.js';
 
-@Controller('/v1/workspaces/:workspaceId/capabilities')
+@Controller('/v1/workspaces')
 @UseGuards(AuthGuard, WorkspaceGuard)
 @ApiBearerAuth('bearer')
 @ApiTags('Capabilities')
 export class CapabilitiesController {
   constructor(private capabilitiesService: CapabilitiesService) {}
 
-  @Get()
+  @Get(':workspaceId/capabilities')
   @ApiOperation({ summary: 'List all capabilities in a workspace' })
   @ApiParam({ name: 'workspaceId', description: 'Workspace ID' })
   @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number (0-indexed)' })
@@ -29,7 +29,7 @@ export class CapabilitiesController {
     return { success: true, data: rows };
   }
 
-  @Get(':id')
+  @Get(':workspaceId/capabilities/:id')
   @ApiOperation({ summary: 'Get a capability by ID' })
   @ApiParam({ name: 'workspaceId', description: 'Workspace ID' })
   @ApiParam({ name: 'id', description: 'Capability ID' })
@@ -42,20 +42,16 @@ export class CapabilitiesController {
     return { success: true, data: capability };
   }
 
-  @Post()
+  @Post(':workspaceId/capabilities')
   @UseGuards(RolesGuard)
   @Roles('admin')
-  @ApiOperation({ summary: 'Create a new capability (admin only)' })
-  @ApiParam({ name: 'workspaceId', description: 'Workspace ID' })
-  @ApiResponse({ status: 201, description: 'Capability created' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - admin role required' })
+  @ApiExcludeEndpoint()
   async create(@Param('workspaceId') workspaceId: string, @Body() dto: CreateCapabilityDto, @User() user: JwtPayload) {
     const capability = await this.capabilitiesService.create(dto, workspaceId, user.sub);
     return { success: true, data: capability };
   }
 
-  @Put(':id')
+  @Put(':workspaceId/capabilities/:id')
   @UseGuards(RolesGuard)
   @Roles('admin')
   @ApiOperation({ summary: 'Update a capability (admin only)' })
@@ -70,7 +66,7 @@ export class CapabilitiesController {
     return { success: true, data: capability };
   }
 
-  @Delete(':id')
+  @Delete(':workspaceId/capabilities/:id')
   @UseGuards(RolesGuard)
   @Roles('admin')
   @ApiOperation({ summary: 'Delete a capability (admin only)' })

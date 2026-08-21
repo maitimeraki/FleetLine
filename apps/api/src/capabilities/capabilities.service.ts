@@ -48,12 +48,19 @@ export class CapabilitiesService {
 
   async update(id: string, dto: UpdateCapabilityDto, workspaceId: string) {
     const db = getDatabase();
+    const updateData: Record<string, any> = { updatedAt: new Date() };
+    
+    if (dto.name !== undefined) updateData.name = dto.name;
+    if (dto.description !== undefined) updateData.description = dto.description;
+    if (dto.adapterType !== undefined) updateData.adapterType = dto.adapterType;
+    if (dto.adapterConfig !== undefined) updateData.adapterConfig = dto.adapterConfig;
+    if (dto.inputSchema !== undefined) updateData.inputSchema = dto.inputSchema;
+    if (dto.outputSchema !== undefined) updateData.outputSchema = dto.outputSchema;
+    if (dto.requiresApproval !== undefined) updateData.requiresApproval = dto.requiresApproval;
+    
     const row = await db
       .update(capabilities)
-      .set({
-        ...dto,
-        updatedAt: new Date(),
-      })
+      .set(updateData)
       .where(and(eq(capabilities.id, id as any), eq(capabilities.workspaceId, workspaceId as any)))
       .returning();
     return row[0] || null;
