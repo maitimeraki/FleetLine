@@ -91,7 +91,7 @@ export function ApprovalsPage() {
 
   const { data: approvals = [], isLoading } = useQuery({
     queryKey: ['approvals', activeTab],
-    queryFn: () => client.get(`/approvals?status=${activeTab}`).then(res => res.data || []),
+    queryFn: () => client.get<Approval[]>(`/approvals?status=${activeTab}`).then(res => res.data || []),
   })
 
   const decideMutation = useMutation({

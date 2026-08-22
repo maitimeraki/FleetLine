@@ -7,6 +7,24 @@ import { Skeleton } from '../components/ui/Skeleton'
 import { Activity, CheckCircle, AlertCircle, TrendingUp } from 'lucide-react'
 import { client } from '../api/client'
 
+interface Capability {
+  id: string
+  name: string
+  status: 'active' | 'inactive'
+}
+
+interface Approval {
+  id: string
+  status: string
+}
+
+interface Run {
+  id: string
+  capability_id: string
+  status: 'succeeded' | 'failed' | 'pending'
+  duration: number
+}
+
 interface MetricCardProps {
   title: string
   value: string | number
@@ -31,33 +49,38 @@ function MetricCard({ title, value, icon, trend, onClick }: MetricCardProps) {
 }
 
 export function DashboardPage() {
-  const { data: capabilities = [], isLoading: capsLoading } = useQuery({
+  const { data: capabilities = [], isLoading: capsLoading, isError: capsError } = useQuery({
     queryKey: ['capabilities'],
-    queryFn: () => client.get('/capabilities').then(res => res.data || []),
+    queryFn: () => client.get<Capability[]>('/capabilities').then(res => res.data || []),
   })
 
-  const { data: approvals = [], isLoading: approvalsLoading } = useQuery({
+  const { data: approvals = [], isLoading: approvalsLoading, isError: approvalsError } = useQuery({
     queryKey: ['approvals'],
-    queryFn: () => client.get('/approvals?status=pending').then(res => res.data || []),
+    queryFn: () => client.get<Approval[]>('/approvals?status=pending').then(res => res.data || []),
   })
 
-  const { data: runs = [], isLoading: runsLoading } = useQuery({
+  const { data: runs = [], isLoading: runsLoading, isError: runsError } = useQuery({
     queryKey: ['runs'],
-    queryFn: () => client.get('/runs?limit=5').then(res => res.data || []),
+    queryFn: () => client.get<Run[]>('/runs?limit=5').then(res => res.data || []),
   })
 
-  const activeCapabilities = capabilities.filter((c: any) => c.status === 'active').length
+  const activeCapabilities = capabilities.filter((c: Capability) => c.status === 'active').length
   const pendingApprovals = approvals.length
   const todayRuns = runs.length
   const avgLatency = runs.length > 0
-    ? Math.round(runs.reduce((sum: number, r: any) => sum + (r.duration || 0), 0) / runs.length)
+    ? Math.round(runs.reduce((sum: number, r: Run) => sum + (r.duration || 0), 0) / runs.length)
     : 0
 
   const isLoading = capsLoading || approvalsLoading || runsLoading
+  const hasError = capsError || approvalsError || runsError
 
   return (
     <div className="space-y-8">
-      {/* Page Header */}
+      {hasError && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <p className="text-red-800 text-sm font-medium">Failed to load some dashboard data. Please refresh the page.</p>
+        </div>
+      )}
       <div>
         <h1 className="text-3xl font-bold">Dashboard</h1>
         <p className="text-gray-500 mt-2">System overview and quick metrics</p>
@@ -134,14 +157,14 @@ export function DashboardPage() {
                     <p className="text-xs text-gray-500">{run.id}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge variant={run.status === 'succeeded' ? 'default' : run.status === 'failed' ? 'destructive' : 'secondary'}>
+                    <Badge variant={run.status === 'succeeded' ? 'default' : run.status === 'failed' ? 'error' : 'secondary'}>
                       {run.status}
                     </Badge>
                     <span className="text-xs text-gray-500">{run.duration}ms</span>
                   </div>
                 </div>
               ))}
-              <Button variant="outline" className="w-full mt-4">
+              <Button variant="secondary" className="w-full mt-4">
                 View All Runs
               </Button>
             </div>
